@@ -1,6 +1,7 @@
 // Vercel serverless function: /api/waitlist
-// Accepts POST { email } and sends a notification email via Resend
-// so we have a record of waitlist signups.
+// Inserts the email into the public.waitlist table in Supabase.
+// The table has open INSERT for the anon role but no SELECT policy,
+// so only the dashboard / service_role can read signups.
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -15,51 +16,46 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Valid email required' });
   }
 
-  const resendKey = process.env.RESEND_API_KEY;
-  const notifyTo = process.env.WAITLIST_NOTIFY_TO || 'hello@keeper.family';
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 
-  if (!resendKey) {
-    // Misconfigured — still ack to the user so they're not stuck
-    console.error('RESEND_API_KEY not set');
-    return res.status(200).json({ ok: true, note: 'queued' });
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.error('Supabase env vars missing');
+    return res.status(500).json({ error: 'Server misconfigured' });
   }
 
+  const userAgent = (req.headers['user-agent'] || '').slice(0, 500);
+
   try {
-    const response = await fetch('https://api.resend.com/emails', {
+    const response = await fetch(`${supabaseUrl}/rest/v1/waitlist`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${resendKey}`,
+        'apikey': supabaseAnonKey,
+        'Authorization': `Bearer ${supabaseAnonKey}`,
         'Content-Type': 'application/json',
+        'Prefer': 'return=minimal',
       },
       body: JSON.stringify({
-        from: 'Keeper Waitlist <onboarding@resend.dev>',
-        to: [notifyTo],
-        subject: `New waitlist signup: ${email}`,
-        html: `
-          <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #2C2420;">
-            <h1 style="font-size: 24px; color: #4E1F2D; font-weight: normal; margin-bottom: 16px;">New Keeper waitlist signup</h1>
-            <p style="font-size: 16px; line-height: 1.6;">
-              <strong>${email}</strong> joined the waitlist.
-            </p>
-            <p style="font-size: 14px; color: #7A6E62; margin-top: 24px;">
-              Source: keeper.family · ${new Date().toUTCString()}
-            </p>
-          </div>
-        `,
+        email,
+        source: 'keeper.family',
+        user_agent: userAgent,
       }),
     });
 
-    if (!response.ok) {
-      const errBody = await response.text();
-      console.error('Resend error:', response.status, errBody);
-      // Still tell the user it worked — we don't want them stuck if Resend hiccups
+    if (response.status === 201 || response.status === 200) {
       return res.status(200).json({ ok: true });
     }
 
-    return res.status(200).json({ ok: true });
+    // Duplicate email — already on the list. Treat as success from user perspective.
+    if (response.status === 409) {
+      return res.status(200).json({ ok: true, note: 'already_subscribed' });
+    }
+
+    const errBody = await response.text();
+    console.error('Supabase insert failed:', response.status, errBody);
+    return res.status(500).json({ error: 'Could not save your email. Try again or email hello@keeper.family.' });
   } catch (err) {
     console.error('Waitlist handler error:', err);
-    // Soft-fail: user sees success, we'll see error in logs
-    return res.status(200).json({ ok: true });
+    return res.status(500).json({ error: 'Network error. Email hello@keeper.family instead.' });
   }
 }
