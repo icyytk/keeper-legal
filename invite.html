@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>You’ve been invited to read a Keeper</title>
+  <meta name="description" content="Someone in your family has kept a book of memories for you.">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="Someone has kept a book for you">
+  <meta property="og:description" content="Open your invite to read it in Keeper.">
+  <meta property="og:image" content="https://keeper.family/icon.png">
+  <meta name="theme-color" content="#501E25">
+  <link rel="preload" href="/fonts/CormorantGaramond-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon.png">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="/" class="brand">Keeper</a>
+      <nav class="nav">
+        <a href="/support">Help</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="invite" class="invite">
+      <h1 class="page-title">Someone has kept a book for you</h1>
+      <p>It’s full of their stories, recipes, photographs and life lessons. You read it in the Keeper app, on your phone.</p>
+      <ol class="steps">
+        <li>
+          <strong>Get the app.</strong>
+          <span id="store-soon">Keeper isn’t in the App Store just yet. Keep your invite, and come back to this page when it is.</span>
+          <a id="store-link" class="button" href="#" hidden>Get Keeper from the App Store</a>
+        </li>
+        <li>
+          <strong>Come back to this page and open the book.</strong>
+          <a id="open-link" class="button" href="#">Open the book</a>
+        </li>
+      </ol>
+      <h2>If the app asks for a code</h2>
+      <p>Choose <strong>Child</strong> when you sign up, then paste this in.</p>
+      <p class="code" id="code"></p>
+      <button type="button" class="button quiet" id="copy">Copy the code</button>
+      <p id="copied" role="status" aria-live="polite"></p>
+    </div>
+    <div id="broken" hidden>
+      <h1 class="page-title">This invite link isn’t complete</h1>
+      <p>Part of it may have been cut off. Go back to the message and tap the whole link, or ask the person who sent it to send it again.</p>
+    </div>
+    <noscript><p>To open your invite, get the Keeper app, choose Child when you sign up, and paste the code from your message.</p></noscript>
+    <p><a href="/support">More help</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-brand">Keeper</p>
+    <div class="footer-links">
+      <a href="/support">Help</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/delete-account">Delete your account</a>
+      <a href="mailto:hello@keeper.family">Contact</a>
+    </div>
+    <p class="footer-meta">
+      &copy; 2026 Keeper
+    </p>
+  </footer>
+  <script src="/js/invite.js"></script>
+</body>
+</html>
